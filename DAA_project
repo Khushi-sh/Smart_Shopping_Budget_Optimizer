@@ -1,0 +1,139 @@
+import tkinter as tk
+from tkinter import messagebox
+
+# Item class
+class Item:
+    def __init__(self, name, price, value):
+        self.name = name
+        self.price = price
+        self.value = value
+
+# Knapsack
+def knapsack(items, budget):
+    n = len(items)
+    dp = [[0]*(budget+1) for _ in range(n+1)]
+
+    for i in range(1, n+1):
+        for w in range(1, budget+1):
+            if items[i-1].price <= w:
+                dp[i][w] = max(dp[i-1][w],
+                               items[i-1].value + dp[i-1][w-items[i-1].price])
+            else:
+                dp[i][w] = dp[i-1][w]
+
+    selected = []
+    w = budget
+    for i in range(n, 0, -1):
+        if dp[i][w] != dp[i-1][w]:
+            selected.append(items[i-1])
+            w -= items[i-1].price
+
+    return dp[n][budget], selected
+
+
+# 🔥 More items (big list)
+items = [
+    Item("👟 Shoes", 500, 8), Item("👕 Shirt", 300, 6),
+    Item("⌚ Watch", 700, 9), Item("🎒 Bag", 400, 7),
+    Item("🎧 Headphones", 600, 8), Item("👖 Jeans", 450, 7),
+    Item("🧥 Jacket", 800, 10), Item("🕶 Sunglasses", 200, 5),
+    Item("🌸 Perfume", 350, 6), Item("🔋 Power Bank", 250, 5),
+    Item("📱 Phone Case", 150, 4), Item("⌨️ Keyboard", 550, 7),
+    Item("🖱 Mouse", 300, 5), Item("💡 Lamp", 200, 4),
+    Item("🎮 Gamepad", 900, 9), Item("📚 Books", 400, 6),
+    Item("🧴 Skincare", 500, 7), Item("🎒 Travel Bag", 750, 8),
+    Item("👟 Sneakers", 650, 8), Item("🎧 Earbuds", 700, 9)
+]
+
+# Optimize
+def optimize():
+    try:
+        budget = int(entry.get())
+
+        max_value, selected = knapsack(items, budget)
+
+        result_text.delete(1.0, tk.END)
+        result_text.insert(tk.END, "🛍️ Optimized Cart:\n\n")
+
+        total_cost = 0
+        for item in selected:
+            result_text.insert(tk.END, f"{item.name} - ₹{item.price}\n")
+            total_cost += item.price
+
+        result_text.insert(tk.END, f"\n💰 Total Cost: ₹{total_cost}")
+        result_text.insert(tk.END, f"\n⭐ Value Score: {max_value}")
+
+    except:
+        messagebox.showerror("Error", "Enter valid budget!")
+
+# GUI
+root = tk.Tk()
+root.title("Smart Shopping App 🛒")
+root.state('zoomed')  # full screen
+
+root.configure(bg="#dff6ff")
+
+# Header
+tk.Label(root,
+         text="🛒 Smart Shopping Optimizer",
+         font=("Arial", 24, "bold"),
+         bg="#dff6ff",
+         fg="#ff5733").pack(pady=10)
+
+# Grid Frame
+grid_frame = tk.Frame(root, bg="#dff6ff")
+grid_frame.pack()
+
+cols = 5  # more columns = full screen feel
+
+colors = ["#ffcccc", "#ccffcc", "#ccccff", "#fff0b3", "#ffd9b3"]
+
+for index, item in enumerate(items):
+    row = index // cols
+    col = index % cols
+
+    card = tk.Frame(grid_frame,
+                    bg=colors[index % len(colors)],
+                    bd=3,
+                    relief="raised")
+    card.grid(row=row, column=col, padx=10, pady=10, ipadx=10, ipady=10)
+
+    tk.Label(card,
+             text=item.name,
+             font=("Arial", 11, "bold"),
+             bg=colors[index % len(colors)]).pack(pady=5)
+
+    tk.Label(card,
+             text=f"₹{item.price}",
+             font=("Arial", 10),
+             bg=colors[index % len(colors)],
+             fg="green").pack()
+
+# Bottom section
+bottom_frame = tk.Frame(root, bg="#dff6ff")
+bottom_frame.pack(pady=10)
+
+tk.Label(bottom_frame,
+         text="Enter Budget:",
+         font=("Arial", 14),
+         bg="#dff6ff").pack()
+
+entry = tk.Entry(bottom_frame, font=("Arial", 14))
+entry.pack(pady=5)
+
+tk.Button(bottom_frame,
+          text="🛍️ Optimize Cart",
+          font=("Arial", 14, "bold"),
+          bg="#28a745",
+          fg="white",
+          command=optimize).pack(pady=10)
+
+# Result box
+result_text = tk.Text(root,
+                      height=10,
+                      width=100,
+                      bg="white",
+                      font=("Arial", 11))
+result_text.pack(pady=10)
+
+root.mainloop()
